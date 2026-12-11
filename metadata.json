@@ -1,0 +1,6 @@
+{
+  "name": "Statistics Visual Lab",
+  "description": "Interactive statistics learning, graphing, ogive, calculator, comparison, and classroom teaching laboratory for secondary school students and teachers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

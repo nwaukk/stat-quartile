@@ -1,0 +1,260 @@
+/* Statistics Visual Lab — Design Tokens & Theme Variables */
+
+:root {
+  /* Fonts */
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Spacing & Radius (4px grid, 6-8px corners) */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  /* Scale variables (overridden by display size & settings) */
+  --ui-text-scale: 1;
+  --graph-text-scale: 1;
+  --density-pad: 0.75rem;
+  --density-gap: 0.75rem;
+
+  /* Light Theme (default) */
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f1f5f9;
+  --bg-surface-hover: #e2e8f0;
+  --border-hairline: #cbd5e1;
+  --border-subtle: #e2e8f0;
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+
+  --accent-primary: #0072b2;
+  --accent-primary-hover: #005a8d;
+  --accent-primary-fg: #ffffff;
+  --accent-secondary: #009e73;
+  --accent-highlight: #e69f00;
+
+  --status-success: #007a59;
+  --status-success-bg: #ecfdf5;
+  --status-warning: #b45309;
+  --status-warning-bg: #fffbeb;
+  --status-error: #c22b18;
+  --status-error-bg: #fef2f2;
+  --status-info: #0072b2;
+  --status-info-bg: #eff6ff;
+
+  /* Graph Tokens (colour-blind safe Okabe-Ito palette) */
+  --graph-bg: #ffffff;
+  --graph-grid-major: #cbd5e1;
+  --graph-grid-minor: #e2e8f0;
+  --graph-axis: #1e293b;
+  --graph-text: #0f172a;
+  --graph-series-1: #0072b2;
+  --graph-series-2: #e69f00;
+  --graph-series-3: #009e73;
+  --graph-series-4: #d55e00;
+  --graph-series-5: #cc79a7;
+  --graph-series-6: #56b4e9;
+
+  --focus-ring: #0072b2;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme='dark'] {
+  --bg-canvas: #0f172a;
+  --bg-surface: #1e293b;
+  --bg-surface-muted: #273549;
+  --bg-surface-hover: #334155;
+  --border-hairline: #334155;
+  --border-subtle: #283548;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --accent-primary: #38bdf8;
+  --accent-primary-hover: #0ea5e9;
+  --accent-primary-fg: #082f49;
+  --accent-secondary: #34d399;
+  --accent-highlight: #fbbf24;
+
+  --status-success: #34d399;
+  --status-success-bg: #064e3b;
+  --status-warning: #fbbf24;
+  --status-warning-bg: #451a03;
+  --status-error: #f87171;
+  --status-error-bg: #450a0a;
+  --status-info: #38bdf8;
+  --status-info-bg: #0c4a6e;
+
+  --graph-bg: #0f172a;
+  --graph-grid-major: #334155;
+  --graph-grid-minor: #1e293b;
+  --graph-axis: #e2e8f0;
+  --graph-text: #f1f5f9;
+  --focus-ring: #38bdf8;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme='midnight'] {
+  --bg-canvas: #040711;
+  --bg-surface: #0b1120;
+  --bg-surface-muted: #131c31;
+  --bg-surface-hover: #1c2844;
+  --border-hairline: #233252;
+  --border-subtle: #17233b;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --accent-primary: #56b4e9;
+  --accent-primary-hover: #389fd9;
+  --accent-primary-fg: #040711;
+  --accent-secondary: #009e73;
+  --accent-highlight: #e69f00;
+
+  --status-success: #2dd4bf;
+  --status-success-bg: #042f2e;
+  --status-warning: #facc15;
+  --status-warning-bg: #422006;
+  --status-error: #fb7185;
+  --status-error-bg: #4c0519;
+  --status-info: #56b4e9;
+  --status-info-bg: #082f49;
+
+  --graph-bg: #060a17;
+  --graph-grid-major: #233252;
+  --graph-grid-minor: #11192e;
+  --graph-axis: #f8fafc;
+  --graph-text: #f8fafc;
+  --focus-ring: #56b4e9;
+}
+
+[data-theme='high-contrast'] {
+  --bg-canvas: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f3f4f6;
+  --bg-surface-hover: #e5e7eb;
+  --border-hairline: #000000;
+  --border-subtle: #374151;
+
+  --text-primary: #000000;
+  --text-secondary: #111827;
+  --text-muted: #1f2937;
+
+  --accent-primary: #004488;
+  --accent-primary-hover: #002e5c;
+  --accent-primary-fg: #ffffff;
+  --accent-secondary: #006644;
+  --accent-highlight: #994400;
+
+  --status-success: #005a32;
+  --status-success-bg: #e6f4ea;
+  --status-warning: #7c2d12;
+  --status-warning-bg: #fef3c7;
+  --status-error: #991b1b;
+  --status-error-bg: #fee2e2;
+  --status-info: #004488;
+  --status-info-bg: #dbeafe;
+
+  --graph-bg: #ffffff;
+  --graph-grid-major: #6b7280;
+  --graph-grid-minor: #d1d5db;
+  --graph-axis: #000000;
+  --graph-text: #000000;
+  --focus-ring: #000000;
+}
+
+/* Display sizes */
+[data-display-size='compact'] {
+  --density-pad: 0.5rem;
+  --density-gap: 0.5rem;
+}
+
+[data-display-size='comfortable'] {
+  --density-pad: 0.75rem;
+  --density-gap: 0.75rem;
+}
+
+[data-display-size='large'] {
+  --density-pad: 1rem;
+  --density-gap: 1rem;
+}
+
+[data-display-size='projection'] {
+  --density-pad: 1.25rem;
+  --density-gap: 1.25rem;
+}
+
+/* Base rules */
+html,
+body,
+#root {
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: calc(15px * var(--ui-text-scale));
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.tabular-nums,
+table td,
+table th {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visible accessible focus ring */
+*:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+[data-reduce-motion='true'] *,
+[data-reduce-motion='true'] *::before,
+[data-reduce-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Print rules for graph & teaching reports */
+@media print {
+  body, html, #root {
+    height: auto !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}

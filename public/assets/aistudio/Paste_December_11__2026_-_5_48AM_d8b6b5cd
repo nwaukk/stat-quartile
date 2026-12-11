@@ -1,0 +1,797 @@
+Statistics Visual Lab: Phased Build Plan for Google AI Studio
+Refined from your master prompt · 10 December 2026 · one Master Brief plus 16 build days
+1. Start here
+Your original prompt asks the agent to design, build and verify hundreds of features in a single run. In Build mode that usually ends in half-finished modules, files rewritten without warning and calculations nobody has checked. Every requirement is kept here, but delivered as Prompt 0 (a one-off Master Brief that saves a project contract inside the app) followed by 16 short build days. Each day ends with a working app, a “Done when” checklist and a restore point.
+The prompts assume Build mode works as it does now: a React web app, an agent that manages several files and installs packages, a Code tab for manual edits, GitHub sync, ZIP download and optional Cloud Run deployment. Check that these options still exist in your version.
+Appendix A lists the errors and gaps found in the original prompt and how each is fixed. Appendix C lists decisions you may want to change.
+How to run it
+1.  Start a new Build project (web app). Paste Prompt 0 (section 2) and run it. It builds no features; it creates PROJECT_BRIEF.md, PROGRESS.md, the folder structure and the data types.
+2.  Paste one day prompt at a time, in order. Never combine two days.
+3.  After each day, run the five checks below.
+4.  If something breaks, use a repair prompt from Appendix B. Never ask the agent to “rebuild” or “fix everything”.
+5.  If you reach a usage limit, stop at the end of any day. Every day begins by reading the two project files, so you can resume later without pasting the brief again.
+The five checks (after every day)
+1.  Open Diagnostics → Self-Test (from Day 2). Every test passes.
+2.  Tick every line of that day’s “Done when” list.
+3.  Test four viewports with your browser’s device toolbar: 3440 × 1440 (ultrawide), 1536 × 864 (14-inch laptop at 125% scaling), 390 × 844 (phone) and 844 × 390 (phone landscape). At the end of each phase, test on your real devices too.
+4.  Refresh the page. Datasets, settings and layout are still there.
+5.  Save a restore point: sync to GitHub or download the ZIP, and name it after the day (for example, day-05-ogives).
+Run checks 3 and 4 in the app’s own browser tab as well as in the preview pane, because fullscreen, printing and storage can behave differently inside the preview frame.
+Roadmap
+Phase
+Day
+Deliverable
+Needs
+1 Foundation
+0
+Project contract, folders, types, design tokens
+none
+
+1
+App shell, navigation, themes, resizable panels, settings, storage
+0
+
+2
+Maths engine, dataset store, data editor, Self-Test page
+1
+2 Graphing
+3
+Graph workspace with bar chart, histogram, pie chart
+2
+
+4
+Scale laboratory, line graph, frequency polygon, scatter graph, export
+3
+3 Cumulative frequency
+5
+Frequency table, less-than, more-than and combined ogives, construction animation
+4
+
+6
+Median, quartiles, IQR and percentiles on ogives; reading tool
+5
+4 Calculators and comparison
+7
+Raw and grouped calculators with the formula-substitution engine
+2, 5
+
+8
+Box plots, distribution comparison, automatic interpretation
+6, 7
+5 Classroom tools
+9
+Annotation, whiteboard, presentation mode, teacher controls
+4–8
+
+10
+PDF workspace and split-screen
+9
+6 Learning, assessment and finish
+11
+Lesson engine, Level 1, sample datasets, random generator
+8
+
+12
+Levels 2 and 3, glossary, formula reference
+11
+
+13
+Question bank, marking, question generator, progress tracking
+12
+
+14
+Graph construction challenge and Find the Mistake laboratory
+13
+
+15
+Dataset management, import and export, reports
+14
+
+16
+Hardening, offline mode and final audit
+all
+2. Prompt 0: Master Brief (paste first, once)
+PASTE FROM HERE ▼
+You are the lead engineer building STATISTICS VISUAL LAB: a professional classroom and self-study web app that teaches Statistics (raw data, frequency tables, statistical graphs, cumulative frequency and ogives, quartiles, box plots, comparing distributions) to Nigerian secondary school students (JSS1–SS3) and their teachers. Content follows WAEC, NECO, BECE and Cambridge IGCSE-style expectations. Teachers project it in class; students use it on phones and laptops.
+TODAY IS DAY 0. DO NOT BUILD FEATURES. Do only the following:
+1.  Save the section THE CONTRACT below, word for word, as PROJECT_BRIEF.md in the project root.
+2.  Create PROGRESS.md: a table of every module in the Module Register (section I) with status Planned, plus an empty Day log.
+3.  Create the folders and empty placeholder files in section D, with TypeScript strict mode on.
+4.  Create the design tokens (src/styles/tokens.css) and wire them into Tailwind.
+5.  Create src/engine/types.ts with the types in section E.
+6.  Create src/app/modules.ts: the Module Register as typed data (id, title, group, level, status, one-sentence purpose).
+7.  Show one temporary page confirming the app runs: the app name, “Foundation created” and the module list.
+8.  Install only the dependencies from section C that are needed today. Add no Gemini API, no server code, no database service and no sign-in: this is a client-only app.
+Then reply with the End-of-Day Report (section J).
+THE CONTRACT
+A. PURPOSE AND PRINCIPLES
+• Learn → explore → manipulate → calculate → visualise → interpret → practise. Every concept is shown, not only described.
+• The graph is the hero of every screen. Never sacrifice graph size for decoration.
+• A dataset entered once is used everywhere. Changing it updates every table, graph and statistic automatically.
+• Every important calculation shows its formula, substitution, intermediate steps and answer.
+• Core features work offline and never need an AI service or API key. All mathematics is deterministic and computed by the engine.
+• Honesty: a control either works or is clearly marked “Not built yet”. No fake buttons, no static images posing as interactive graphs, no hard-coded answers posing as calculations.
+B. DEVICES AND VIEWPORTS Primary devices: a 34-inch ultrawide monitor, a 14-inch laptop and a smartphone. Design from CSS-pixel width and aspect ratio, never from assumed physical size. Typical test sizes: 3440×1440; 1920×1080; 1536×864 (laptop at 125% scaling); tablet 820×1180; phone 390×844 and 844×390.
+C. TECHNOLOGY
+• React and Vite as supplied by the template; TypeScript (strict); Tailwind CSS; Framer Motion for interface transitions only; Zustand for state; d3-scale, d3-shape and d3-array for scales and maths helpers only (React renders every SVG element); KaTeX for formulas; idb for IndexedDB; react-resizable-panels for the panel layout; react-router with HashRouter (refresh and deep links work without server rules); fonts bundled locally with @fontsource.
+• Added later, only on the day needed: pdfjs-dist and pdf-lib (Day 10).
+• Read package.json before installing and choose versions compatible with the template. Do not guess version numbers.
+• Do not use Chart.js, Recharts or any chart library. Ogive construction, unequal class widths, step animation and annotation alignment need full control, so graphs are hand-built SVG.
+• Ask me before adding any other dependency. Load nothing from a CDN at runtime.
+D. ARCHITECTURE Folders:
+• src/app: shell, routes, modules.ts
+• src/components/ui: shared primitives (button, input, dialog, tabs, tooltip, toast)
+• src/components/layout: AppShell, PanelLayout, NavTree, TopBar, BottomSheet
+• src/engine: pure TypeScript, no React imports (types, boundaries, frequency, cumulative, quantiles, rawStats, groupedStats, graphModels, validate, format, trace, fixtures, selfTests)
+• src/state: Zustand stores (dataset, graph, settings, progress, annotation, ui)
+• src/storage: localStorage wrapper (versioned), IndexedDB via idb, backup and restore
+• src/graphs: GraphCanvas, axes, renderer, and one folder per graph type with a registry
+• src/features: one folder per module
+• src/content: lessons, glossary, formulas, questions and sample datasets as typed data files (never hard-code content inside components)
+• src/styles: tokens.css and theme files
+• src/diagnostics: Diagnostics page and Self-Test runner
+Rules:
+1.  Single source of truth. The dataset store holds only original data and settings. Frequency tables, cumulative frequencies, statistics, graph coordinates and explanations are DERIVED by engine functions through memoised selectors. Never copy derived values into state.
+2.  No calculation inside components. Components call engine functions and render the result.
+3.  Calculation traces. Every engine function that produces a number a learner sees also returns a trace: an ordered list of steps, each with a label, the formula, the substituted formula and the value. The same trace drives the on-screen explanation and the animation, so nothing is ever explained from a different calculation than the one that produced the answer.
+4.  Graph models. Graphs are described as plain data (axes, bars, polylines, points, sectors, labels, guides) by pure functions, then drawn by one renderer. This keeps annotation, export and testing simple.
+5.  StepPlayer. Every animation is an ordered list of steps; what is visible is a pure function of (stepIndex, progress from 0 to 1). Play, pause, previous, next, restart and speed all use that one mechanism, and it honours a “reduce motion” setting.
+6.  Persistence. Settings and learner progress use localStorage (with a schema version and a migration function). Datasets, annotations and PDFs use IndexedDB. A manual Save and Load workspace file (JSON) exists as a backup. If storage is unavailable, keep working in memory and show a visible warning.
+7.  Undo and redo. Dataset edits keep up to 100 steps. Each annotation layer has its own history.
+8.  Annotation coordinates. Graph annotations are stored in graph data coordinates, so they follow zoom, pan and resize. Whiteboard and PDF annotations are stored in normalised page coordinates (0 to 1) per page.
+E. DATA MODEL
+type DatasetKind = 'raw' | 'discrete' | 'grouped' | 'categorical' | 'paired';
+type BoundaryRule = 'lower-inclusive' | 'upper-inclusive';
+type QuartileMethod = 'halves-exclusive' | 'halves-inclusive' | 'position-n-plus-1' | 'position-n-minus-1';
+
+interface ClassRow { id: string; lowerLimit: number; upperLimit: number; frequency: number; }
+
+interface Dataset {
+  id: string; name: string; description: string; kind: DatasetKind;
+  variableName: string; unit?: string; context?: string;
+  origin: 'user' | 'sample' | 'generated';
+  values?: number[];                                          // raw
+  valueFrequencies?: { value: number; frequency: number }[]; // discrete
+  classes?: ClassRow[];                                       // grouped
+  categories?: { label: string; frequency: number }[];        // categorical (ordered)
+  pairs?: { x: number; y: number }[];                         // paired
+  boundaryRule: BoundaryRule;
+  createdAt: string; updatedAt: string;
+}
+
+interface CalcStep { label: string; formula: string; substituted?: string; value?: number | string; note?: string; }
+interface Traced<T> { value: T; steps: CalcStep[]; exactness: 'exact' | 'estimated'; }
+Graph compatibility (an unsuitable graph is disabled with the reason and a recommended alternative; never draw one silently):
+Graph
+Raw
+Discrete
+Grouped
+Categorical
+Paired
+Bar chart
+Counts of values (up to 30 distinct)
+Yes
+No: use histogram
+Yes
+No
+Histogram
+Yes, after grouping
+No: use bar chart
+Yes
+No
+No
+Pie chart
+No: group first
+Yes
+Yes
+Yes
+No
+Line graph
+No
+No
+No
+Yes, if categories are ordered (for example months)
+Yes
+Frequency polygon
+Yes, after grouping
+Yes
+Yes
+No
+No
+Ogives (less-than, more-than, combined)
+Yes, after grouping
+Cumulative step graph instead
+Yes
+No
+No
+Box plot
+Yes (exact)
+Yes (exact)
+Yes (estimated)
+No
+No
+Scatter graph
+No
+No
+No
+No
+Yes
+F. MATHEMATICS CONVENTIONS (the engine must follow these exactly)
+1.  Class boundaries. Contiguous classes (the upper limit of one equals the lower limit of the next, for example 0–10, 10–20) use the limits as boundaries. Classes separated by a constant gap g (for example 0–9, 10–19, where g = 1) use lower boundary = lower limit − g/2 and upper boundary = upper limit + g/2. Overlaps, inconsistent gaps, empty classes and open-ended classes (such as “50 and above”) produce a clear validation error and no graph or statistic.
+2.  Grouping raw data. A value equal to a boundary goes into the class above it (lower-inclusive, [a, b)) unless the dataset says upper-inclusive. The rule in use is shown beside every frequency table.
+3.  Frequencies are non-negative numbers, N = Σf must be greater than 0, and NaN or Infinity is never shown.
+4.  Derived columns. Midpoint = (lower boundary + upper boundary)/2. Width h = upper boundary − lower boundary. Relative frequency = f/N. Percentage = 100f/N. Frequency density = f/h. Less-than CF_i = f_1 + … + f_i. More-than CF_i = f_i + … + f_k.
+5.  Ogives. Less-than points: (lower boundary of the first class, 0), then (upper boundary_i, less-than CF_i). More-than points: (lower boundary_i, more-than CF_i), then (upper boundary of the last class, 0). Horizontal positions use the real numeric boundaries, so unequal class widths are spaced proportionally.
+6.  Frequency polygon. Plot (midpoint_i, f_i) and close it with zero-frequency points one class width before the first midpoint and after the last. With unequal widths, plot frequency density and say so.
+7.  Histogram. Equal widths: height = frequency (option: density). Unequal widths: height must be frequency density, with a visible note; bar area is proportional to frequency.
+8.  Pie chart. Sector angle = f/N × 360°. If rounded angles do not sum to 360°, flag it; do not adjust silently.
+9.  Grouped percentiles. For percentile p (0 to 100) let P = pN/100. Choose the first class whose less-than CF is at least P (so a position that falls exactly on a cumulative total is handled consistently). Value = L + ((P − CF_before)/f) × h. Median is p = 50, Q1 is p = 25, Q3 is p = 75. This equals reading a straight-line ogive.
+10.  Smooth ogive. Optional and drawn with a monotone curve, labelled “hand-drawn style”. Computed values and reading overlays use straight-line interpolation, and the active mode is always stated.
+11.  Grouped mean = Σfx/Σf with x = midpoint. Grouped mode = L + (f1 − f0)/((f1 − f0) + (f1 − f2)) × h, using the modal class (highest frequency, or highest frequency density when widths differ) with f0 and f2 the neighbouring frequencies (0 if none); if the denominator is 0, show “not defined”. Grouped range ≈ highest boundary − lowest boundary, labelled approximate.
+12.  Raw quartile methods (sorted values x_1 … x_n; p = 0.25, 0.5, 0.75):
+• halves-exclusive (default): split at the median; for odd n leave the median out of both halves; Q1 and Q3 are the medians of the lower and upper halves.
+• halves-inclusive: as above, but for odd n the median belongs to both halves.
+• position-n-plus-1: position = p(n + 1); interpolate linearly between neighbouring values; clamp to x_1 or x_n if the position falls outside 1 to n.
+• position-n-minus-1: position = 1 + p(n − 1); interpolate linearly. The active method is always displayed. Changing it shows the old and new values side by side. For n = 1, Q1 = Q2 = Q3 = the value.
+13.  Mode (raw). All values with the highest frequency. If every value occurs once, show “no mode”. Two or more modes are listed.
+14.  Variance and standard deviation. Population by default: σ² = Σf(x − mean)²/Σf. Sample option: s² = Σf(x − mean)²/(Σf − 1), which needs N ≥ 2. Use deviations from the mean (two-pass), not the shortcut formula, in the engine.
+15.  Exact or estimated. Raw-data results are exact. Grouped-data results and values read from graphs are estimates and are labelled as such.
+16.  Rounding. The engine keeps full precision. Only the display rounds (default 2 decimal places, a setting). Never round intermediate values. Compare numbers with a tolerance of 1e-9.
+17.  Edge cases that must never crash the app: empty dataset, N = 0, n = 1, all values equal, zero-frequency classes, negative and decimal values, very large frequencies, a quartile position exactly on a class boundary, a single class.
+G. DESIGN SYSTEM
+• Layout regions: navigation (left), workspace (centre), right panel with tabs for Data, Calculations and Explanation, and a bottom drawer. Each region collapses, expands, resizes (draggable handles with minimum and maximum sizes) and can be restored with a Restore Default Layout button. The navigation can vanish completely.
+• Breakpoints by CSS-pixel width: phone under 640; tablet 640–1023; laptop 1024–1599; desktop 1600–2199; ultrawide 2200 and above, or any viewport with an aspect ratio of 2:1 or wider.
+• Ultrawide: three persistent regions; the graph keeps at least 55% of the width; reading text is limited to about 75 characters per line; no large empty margins.
+• Laptop: slim navigation rail, large graph, collapsible right panel.
+• Phone: top bar with a hamburger drawer; the graph fills the width and at least 60% of the viewport height (or fullscreen); data, calculations and explanation sit in a bottom sheet with tabs; a landscape graph mode; touch targets of at least 44 px; use 100dvh and safe-area insets.
+• Tokens: 4 px spacing scale; corner radius 6–8 px (no heavily rounded cards); minimal shadows; type scale with clamp(); tabular figures in tables. All colours are CSS variables; no hard-coded colour inside any component.
+• Themes: Light, Dark, Midnight, High-contrast classroom, Custom. Display sizes: Compact, Comfortable, Large, Projection. Interface text scale is independent of graph text size.
+• Graph palette is colour-blind safe (#0072B2, #E69F00, #009E73, #D55E00, #CC79A7, #56B4E9). Never rely on colour alone: also vary line style, markers and labels.
+• Accessibility: WCAG AA contrast, visible focus, every control usable by keyboard, accessible names, respect prefers-reduced-motion, and a data-table view as a text alternative to every graph.
+• Consistent components: buttons, inputs with units, tooltips, toasts, confirm dialogs, empty states, loading states, error panels. The dashboard avoids oversized headings, large empty areas and decorative graphics.
+• Language: British English in all user-facing text (colour, centre, programme, practise as a verb, organise, visualise). Code identifiers follow normal conventions.
+• Feedback voice for learners: respectful, specific and growth-focused. Say what was done well, then name exactly what to check next. Praise effort, strategy and progress. Never label the learner (no “you are bad at this” or “you are a genius”), and never present a wrong answer as a failure of the person. Celebration messages are kept separate from marks.
+• Question design: scenario-based, set in real contexts, and requiring reasoning, interpretation or application rather than recall. Multiple-choice distractors reflect real misconceptions. Theory questions ask learners to explain, justify or compare. Contexts vary (markets, farms, transport, school, health, sport, mobile data, weather) and use Nigerian settings (naira) by default. No two questions in a set share a context. Difficulty tiers: 🟢 Foundation, 🔵 Standard, 🟡 WAEC level, 🟣 Challenge.
+H. ENGINEERING RULES
+• Prefer many small files (about 300 lines or fewer) to one large file. No monolithic App.tsx.
+• Make the smallest change that completes the task. Read a file before editing it. Never rewrite a working file wholesale, rename or reorganise files, or change exports unless asked.
+• Strict TypeScript; no any without a comment explaining why. No console errors in normal use.
+• An error boundary around every workspace region. Every asynchronous operation has a try/catch and a human-readable message.
+• Never leave a visible control that does nothing. Unbuilt modules show a “Not built yet” tag and an honest page.
+• All storage goes through src/storage.
+• Use pointer events (not mouse-only), ResizeObserver for graph size, and clean up every listener and observer. Keyboard shortcuts are disabled while the user is typing in an input, textarea or editable field.
+• Performance: memoised selectors; do not re-render the whole tree on every change; graph interaction stays smooth with 1,000 points.
+• Privacy: no network calls. Datasets and PDFs never leave the device.
+• Do not claim that something works unless you ran the app and checked it, and say how you checked. Otherwise write “unverified”.
+• When asked to fix a bug: reproduce it from my description, state the cause in one sentence, make the minimum fix and list the files touched.
+I. MODULE REGISTER (id: title)
+• Home: dashboard; learning-path
+• Learn: intro-statistics; data-and-frequency; understanding-graphs; level-2-lessons; level-3-lessons
+• Explore: scale-lab; graph-lab; cumulative-explorer; ogive-lab; reading-ogives
+• Calculate: raw-calculator; grouped-calculator
+• Compare: box-plot-explorer; distribution-comparison
+• Teach: teaching-board; pdf-library; teacher-workspace; presentation-mode
+• Practise: practice-questions; construction-challenge; find-the-mistake
+• Library: datasets; formula-reference; glossary; saved-work
+• System: settings; diagnostics
+J. END-OF-DAY REPORT FORMAT End every day with:
+1.  Files created and changed.
+2.  What works now, each with a one-line way for me to test it.
+3.  What is partly working or has known issues.
+4.  What is still not built.
+5.  Self-Test result (passed out of total).
+6.  Anything changed outside today’s scope (this should be “none”). Also update PROGRESS.md.
+END OF PROMPT 0 ▲
+3. Build days
+Each day below is a separate prompt. Every one starts with the same short preamble so the agent re-reads the project contract before it writes anything.
+Phase 1: Foundation
+Day 1: App shell, navigation, themes, panels, settings, storage
+PASTE FROM HERE ▼
+DAY 1. Read PROJECT_BRIEF.md and PROGRESS.md first and follow them exactly. Work only on today’s scope, change as few existing files as possible, and never rewrite working files wholesale. If today’s scope conflicts with the brief, stop and tell me instead of choosing silently. Finish with the End-of-Day Report and update PROGRESS.md.
+BUILD
+1.  AppShell using CSS Grid with these regions: top bar, navigation, workspace, right panel, bottom drawer. Use react-resizable-panels for draggable resize handles with minimum and maximum sizes, collapse and expand, minimise and restore. Add a Restore Default Layout button and persist the layout. The navigation must be able to disappear completely, with a floating button to bring it back.
+2.  Breakpoint behaviour exactly as in section G of the brief (phone, tablet, laptop, desktop, ultrawide), driven by one useViewport hook. Phone: hamburger drawer, bottom sheet for the right panel, landscape mode. Ultrawide: three persistent regions.
+3.  Navigation tree built from the Module Register: grouped, expandable, icons with text labels, a search box that filters modules, breadcrumbs, back and forward buttons, the last 8 opened modules, and a star to bookmark. Modules whose status is Planned show a “Not built yet” tag. Opening one shows an honest page: title, one-sentence purpose, status.
+4.  Dashboard: welcome heading, short programme overview, three level cards (Beginner, Intermediate, Advanced), recently opened, bookmarks, quick links to tools that exist, and a Continue button that is disabled with an explanatory tooltip until lessons exist. Compact: no large empty areas.
+5.  Settings page (fully working): five themes (Light, Dark, Midnight, High-contrast classroom, Custom with pickers for primary, accent, background, text, graph background, gridline and highlight colours); four display sizes (Compact, Comfortable, Large, Projection); interface text scale separate from graph text size; six layout modes (Standard teaching, Graph-focused, Split-screen, Data analysis, Presentation, Compact mobile) implemented as presets for panel visibility and sizes; decimal places; quartile method and population or sample spread (stored now, used from Day 2); reduce motion; Restore Defaults.
+6.  Storage layer: settings, bookmarks and recents in localStorage with a schema version and a migration function; an IndexedDB wrapper using idb (opened and tested, not yet used for data); Save and Load workspace as a JSON file for settings; a visible warning if storage is unavailable.
+7.  Diagnostics page: viewport size in CSS pixels, devicePixelRatio, active breakpoint, aspect ratio, localStorage and IndexedDB read/write tests, app version, and a Self-Test section that currently reads “No tests registered yet”.
+8.  An error boundary around each region, a toast system, a confirm dialog, and consistent button and input components.
+DO NOT build any graph, dataset, calculator or lesson today.
+DONE WHEN
+• At 3440×1440, 1536×864, 390×844 and 844×390 there is no horizontal scrolling, nothing is clipped or overlapping, and all text is readable.
+• Every panel boundary drags; collapse, restore and Restore Default Layout work; a refresh keeps the layout.
+• Every theme and display size changes every surface (check the dashboard, settings and diagnostics for leftover hard-coded colours).
+• Tab reaches every control with a visible focus ring; Esc closes drawers and dialogs.
+• Settings, bookmarks and recents survive a refresh; the storage tests pass; blocking storage shows the warning instead of crashing.
+• No console errors.
+END OF DAY 1 ▲
+Day 2: Maths engine, dataset store, data editor, Self-Test
+This is the most important day. Everything later depends on the engine being right, so the expected values below were worked out by hand and are stored as literals for the Self-Test.
+PASTE FROM HERE ▼
+DAY 2. Read PROJECT_BRIEF.md and PROGRESS.md first and follow them exactly. Work only on today’s scope, change as few existing files as possible, and never rewrite working files wholesale. If today’s scope conflicts with the brief, stop and tell me instead of choosing silently. Finish with the End-of-Day Report and update PROGRESS.md.
+BUILD
+1.  Engine modules in src/engine (pure TypeScript, no React). Keep these names stable because later days import them: normaliseClasses, buildFrequencyTable, groupRawData, quantileRaw, rawSummary, groupedPercentile, groupedSummary, pieSectors, ogivePoints, validateDataset, formatNumber. Every calculation returns a Traced result (value, steps, exactness) as defined in the brief. Follow section F of the brief exactly.
+2.  Dataset store with undo and redo (100 steps), an active dataset, and create, rename, duplicate and delete. Datasets are saved to IndexedDB and reloaded on start.
+3.  Data panel (right panel, Data tab) with an editor for each dataset kind: raw (type or paste values separated by commas, spaces or new lines, with a sorted preview), discrete (value and frequency rows), grouped (lower limit, upper limit and frequency rows; add, delete, edit), categorical and paired. Support pasting from a spreadsheet (tab-separated) and CSV import. Validate inline using the exact messages listed below.
+4.  Results tab: for the active dataset show the derived frequency table (all derived columns), the summary statistics, and the active quartile method, all produced by the engine. Put the quartile method and population or sample selectors here (they read and write Settings).
+5.  Self-Test page inside Diagnostics: runs every fixture and property check below and lists each as pass or fail with expected and actual values. Store expected values as literals in src/engine/fixtures.ts. Never derive an expected value from the engine.
+6.  Buttons to load fixtures G1, G2, G3, R1 and R2 as sample datasets.
+FIXTURES (all tolerances 1e-9 unless a value is shown rounded; rounded values must match to the digits shown)
+G1, continuous classes (f in brackets): 0–10 (4), 10–20 (6), 20–30 (8), 30–40 (12), 40–50 (10)
+• N = 40; boundaries equal the limits; widths all 10; midpoints 5, 15, 25, 35, 45
+• relative frequency 0.10, 0.15, 0.20, 0.30, 0.25; percentage 10, 15, 20, 30, 25; frequency density 0.4, 0.6, 0.8, 1.2, 1.0
+• less-than CF 4, 10, 18, 30, 40; more-than CF 40, 36, 30, 22, 10
+• less-than ogive points (0,0) (10,4) (20,10) (30,18) (40,30) (50,40); more-than ogive points (0,40) (10,36) (20,30) (30,22) (40,10) (50,0)
+• fx = 20, 90, 200, 420, 450; Σfx = 1180; mean = 29.5
+• median = 30 + (20 − 18)/12 × 10 = 31.666… (L = 30, CF = 18, f = 12, h = 10)
+• Q1 = 20 (position 10 falls exactly on a cumulative total; the first class with CF ≥ 10 is 10–20: 10 + (10 − 4)/6 × 10 = 20); Q3 = 40; IQR = 20
+• 10th percentile = 10; 90th percentile = 46
+• modal class 30–40; grouped mode = 30 + (12 − 8)/((12 − 8) + (12 − 10)) × 10 = 36.666…; approximate range = 50
+• Σfx² = 41400; population variance = 164.75; population SD ≈ 12.8355; sample variance ≈ 168.9744; sample SD ≈ 12.9990
+• pie sector angles 36, 54, 72, 108, 90 (sum 360)
+• the less-than and more-than ogives intersect at (31.666…, 20)
+G2, integer classes with the same frequencies: 0–9, 10–19, 20–29, 30–39, 40–49
+• gap g = 1, so boundaries are −0.5, 9.5, 19.5, 29.5, 39.5, 49.5; midpoints 4.5, 14.5, 24.5, 34.5, 44.5
+• less-than ogive points (−0.5,0) (9.5,4) (19.5,10) (29.5,18) (39.5,30) (49.5,40)
+• Σfx = 1160; mean = 29
+• median = 29.5 + (20 − 18)/12 × 10 = 31.1666…; Q1 = 19.5; Q3 = 39.5; IQR = 20
+G3, unequal widths: 0–10 (5), 10–20 (15), 20–40 (20), 40–60 (10)
+• N = 50; widths 10, 10, 20, 20; midpoints 5, 15, 30, 50; frequency density 0.5, 1.5, 1.0, 0.5
+• less-than CF 5, 20, 40, 50; Σfx = 25 + 225 + 600 + 500 = 1350; mean = 27
+• median = 25; Q1 = 15; Q3 = 37.5; IQR = 22.5; modal class by density = 10–20
+• pie angles 36, 108, 144, 72
+R1, raw, n = 10: 12, 15, 18, 20, 22, 25, 28, 30, 35, 40
+• sum 245; mean 24.5; median 23.5; no mode; range 28; minimum 12; maximum 40
+• halves-exclusive and halves-inclusive: Q1 = 18, Q3 = 30, IQR = 12
+• position-n-plus-1: Q1 = 17.25, Q3 = 31.25, IQR = 14
+• position-n-minus-1: Q1 = 18.5, Q3 = 29.5, IQR = 11
+• population variance 70.85 (SD ≈ 8.4172); sample variance ≈ 78.7222 (SD ≈ 8.8726)
+R2, raw, n = 9: 2, 4, 6, 8, 10, 12, 14, 16, 18
+• mean 10; median 10; range 16
+• halves-exclusive: Q1 = 5, Q3 = 15; halves-inclusive: Q1 = 6, Q3 = 14; position-n-plus-1: 5 and 15; position-n-minus-1: 6 and 14
+• population variance ≈ 26.6667; sample variance = 30
+Mode checks: 3, 5, 5, 7, 7, 9 has modes 5 and 7; 4, 8, 9, 11 has no mode.
+Edge cases (no crash, no NaN or Infinity on screen): [7] gives mean 7, median 7, Q1 = Q3 = 7, IQR 0, population SD 0, and for sample SD the message “Needs at least 2 values.”; [5, 5, 5, 5] gives SD 0 and IQR 0; an empty dataset gives the empty message; a one-class grouped table gives median = L + h/2 when CF before is 0 and f = N.
+Validation messages (use this exact wording)
+• “Enter at least one value.”
+• “‘abc’ is not a number (item 4).”
+• “Frequency cannot be negative.”
+• “Row 3 has no frequency.”
+• “Some class intervals overlap (0–10 and 8–20).”
+• “The gaps between classes are not consistent.”
+• “Open-ended classes cannot be used for ogives or means. Give the last class an upper limit.”
+• “The total frequency is zero, so there is nothing to graph.”
+Property checks (seeded random generator, 200 valid grouped datasets): cumulative frequencies never decrease; the last less-than CF and the first more-than CF both equal N; pie angles sum to 360; Q1 ≤ median ≤ Q3; the mean lies between the first lower boundary and the last upper boundary; and groupedPercentile(50) equals the value found by an independent straight-line interpolation along the less-than ogive points (write that second routine separately, inside the test file only).
+DO NOT build any graph, calculator animation or lesson today.
+DONE WHEN
+• Every fixture and property check passes in Diagnostics → Self-Test.
+• Editing one frequency updates the frequency table and every statistic instantly; undo and redo restore it.
+• Every invalid input shows the exact message above, and no NaN or Infinity appears anywhere.
+• Changing the quartile method changes Q1, Q3 and IQR for R1 as listed and shows old and new values.
+• Datasets survive a refresh.
+END OF DAY 2 ▲
+Phase 2: Graphing
+Day 3: Graph workspace with bar chart, histogram and pie chart
+PASTE FROM HERE ▼
+DAY 3. Read PROJECT_BRIEF.md and PROGRESS.md first and follow them exactly. Work only on today’s scope, change as few existing files as possible, and never rewrite working files wholesale. If today’s scope conflicts with the brief, stop and tell me instead of choosing silently. Finish with the End-of-Day Report and update PROGRESS.md.
+BUILD
+1.  GraphCanvas in src/graphs: responsive SVG sized from its container with ResizeObserver, drawn at real pixel size so text stays crisp, with fixed pixel margins for axis labels. Independent AxisConfig for the x and y axes (minimum, maximum, major step, minor divisions, label). Automatic sensible scales from the data using steps from the 1, 2, 5 × 10^k series, with manual override. Axes, major and minor gridlines, tick labels, title, axis labels, legend and data labels.
+2.  Interaction: hover crosshair with a coordinate read-out; click to select a bar or point and show its values; wheel and pinch zoom about the pointer; drag to pan; zoom buttons; reset by button or double-click. Set touch-action so the page does not scroll while panning the graph. Zoom and pan are a view transform only and never change data or axis settings.
+3.  Graph registry (src/graphs/registry.ts). Each graph type provides an id, label, purpose text, a compatibility check from the table in the brief, a pure build function that returns a GraphModel, and a “common mistakes” text. The graph selector lists all ten graph types; unbuilt ones carry a “Not built yet” tag. Build the bar chart, histogram and pie chart today.
+4.  Correctness rules: bar chart with separated bars and a baseline at zero (warn if the user sets a non-zero minimum: “Bars should start at zero, otherwise the differences look bigger than they are.”); histogram with adjacent bars, using frequency density with a visible note when class widths are unequal; pie chart with sector angles, percentage labels, leader lines so small sectors do not overlap, and the 360° check.
+5.  Customisation panel: title, axis labels, axis ranges, major and minor steps, font size, line thickness, point size, bar width, gridlines, legend, data labels, background and series colours. Every setting is resettable and stored per graph type.
+6.  Expand and full screen: an Expand button collapses the side regions and scales fonts, strokes and points up; a Full screen button uses the Fullscreen API and falls back to an in-app expanded mode if the browser refuses. Shortcuts (disabled while typing): F full screen, Esc exit, + and − zoom, 0 reset, [ toggles navigation, ] toggles the right panel, ? shows the shortcut list.
+7.  A Data table view toggle on every graph that shows the plotted values as a table.
+8.  The Graph Construction Laboratory page (graph-lab): graph selector, canvas and a right panel with Data, Customise and Explain tabs, all using the shared dataset.
+9.  Add Self-Test checks for pie angles, histogram heights, and tick generation for ranges 0–100, 0–50 and 0–1.
+DO NOT build line graphs, polygons, ogives, annotation or export today.
+DONE WHEN
+• G1 as a histogram has bar heights 4, 6, 8, 12, 10; G3 is forced to frequency density (0.5, 1.5, 1.0, 0.5) with the note, and its 20-wide bars are exactly twice as wide as the 10-wide bars.
+• G1 as a pie chart shows angles 36, 54, 72, 108, 90 summing to 360.
+• Choosing a histogram for a discrete dataset is blocked with a reason and a recommendation for a bar chart.
+• Changing a frequency in the Data tab updates every graph immediately.
+• Resizing the window or rotating the phone keeps zoom, selection and settings.
+• All four test viewports pass: graph at least 60% of the phone viewport height, no overflow, no overlapping controls.
+• All Self-Tests pass; no console errors.
+END OF DAY 3 ▲
+Day 4: Scale laboratory, line graph, frequency polygon, scatter graph, export
+PASTE FROM HERE ▼
+DAY 4. Read PROJECT_BRIEF.md and PROGRESS.md first and follow them exactly. Work only on today’s scope, change as few existing files as possible, and never rewrite working files wholesale. If today’s scope conflicts with the brief, stop and tell me instead of choosing silently. Finish with the End-of-Day Report and update PROGRESS.md.
+BUILD
+1.  StepPlayer (src/engine or src/components): the reusable animation mechanism described in the brief. Controls: play, pause, previous step, next step, restart, speed, show or hide explanation, and a setting to turn animation off so the final state appears instantly. Manual interaction is never blocked while it runs.
+2.  Graph Scale Laboratory (scale-lab). Graph paper with a configurable size in big squares (default 16 across and 12 up), each big square split into minor divisions (default 10). Independent x and y controls: start value, units per big square (1, 2, 5, 10, 20, 50, 100 or custom), axis label, title. Show coordinates plotted on the paper.
+3.  Scale assessment (engine function assessScale). Using data minimum and maximum, start value, units per big square and paper size, return one verdict with a plain-language explanation built from the actual numbers: Suitable (all data fits, the data uses at least 70% of the axis length, the start is at or below the minimum, and the step is 1, 2 or 5 × 10^k); Fits but wasteful (data uses 40–70% of the axis); Too cramped, scale too large (data uses under 40%); Does not fit, scale too small (data runs off the paper); Awkward step (fits, but the step is not 1, 2 or 5 × 10^k, such as 3 or 7). Also return the best available scale.
+4.  Scale demonstration: examination scores from 0 to 100, with a one-click comparison of a scale that does not fit, one that is too cramped, one that is wasteful and one that is suitable. An 8-step StepPlayer sequence: graph paper appears, horizontal axis, vertical axis, axis labels, major divisions, minor divisions, numbering, plotted coordinates.
+5.  Scale challenge mode: the learner is given a dataset and a paper size, chooses start and units per big square for both axes, and is marked by assessScale with an explanation and the best available scale revealed afterwards.
+6.  Remaining graph types: line graph (paired data, or ordered categories such as months), frequency polygon (with the closing zero points from section F6 of the brief) and scatter graph (paired data only; no line of best fit). Add the paired dataset editor if Day 2 left it minimal.
+7.  Edit markers: dragging a bar top, polygon point, line point or scatter point edits the dataset (frequencies snap to whole numbers), shows the value while dragging, and is undoable.
+8.  Step-by-step construction mode for every graph: identify the graph type, choose the scale, label the axes, plot the coordinates, construct the graph, interpret the result, driven by StepPlayer with each stage revealing its own layer of the GraphModel.
+9.  Export: PNG (2× resolution, current theme background), SVG (styles inlined, font fallback) and a print-friendly stylesheet for the graph.
+10.  Add Self-Test checks for assessScale (at least one case per verdict) and for polygon closing points.
+DO NOT build ogives, annotation or reports today.
+DONE WHEN
+• Each of the five assessScale verdicts can be produced from the scale laboratory and the explanation quotes the real numbers.
+• The 8-step demonstration plays, pauses, steps forward and back, restarts, changes speed, and can be switched off.
+• Dragging a marker changes the dataset and every other view; undo restores it.
+• Exported PNG and SVG open correctly outside the app and match the on-screen graph.
+• All four test viewports pass; all Self-Tests pass; no console errors.
+END OF DAY 4 ▲
+Phase 3: Cumulative frequency
+Day 5: Cumulative Frequency Explorer and ogives
+PASTE FROM HERE ▼
+DAY 5. Read PROJECT_BRIEF.md and PROGRESS.md first and follow them exactly. Work only on today’s scope, change as few existing files as possible, and never rewrite working files wholesale. If today’s scope conflicts with the brief, stop and tell me instead of choosing silently. Finish with the End-of-Day Report and update PROGRESS.md.
+BUILD
+1.  Cumulative Frequency Explorer page (cumulative-explorer): graph in the centre, table on the right. Columns: class interval, boundaries, frequency, midpoint, relative frequency, percentage, less-than CF, more-than CF. Every value comes from buildFrequencyTable; none is typed.
+2.  Teaching the idea: clicking a row highlights the frequencies that contribute and shows the sum in numbers (for G1 row 3: 4 + 6 + 8 = 18). A running-total StepPlayer sequence generated from the live data (for G1: 4; 4 + 6 = 10; 10 + 8 = 18; 18 + 12 = 30; 30 + 10 = 40).
+3.  Less-than ogive, more-than ogive and a combined view (two colours, different line styles, legend), using ogivePoints with the end points from section F5 of the brief. Straight segments are the default. An optional smooth monotone curve is labelled “hand-drawn style” with a short note explaining why a reading from it can differ slightly from the calculated value.
+4.  A separate “Cumulative bars” teaching view, clearly labelled as not an ogive. For discrete datasets, show a cumulative step graph instead of an ogive, with a reason.
+5.  Intersection of the combined ogives: compute it exactly from the two polylines, mark it with guide lines, show (x, N/2), and explain that x estimates the median. A Self-Test checks it against groupedPercentile(50).
+6.  Construction animation for each ogive with StepPlayer: show the table; identify the boundaries; calculate the cumulative frequencies; choose the scales (suggest them with assessScale); plot the points one at a time; connect them; show the finished curve. The more-than version descends.
+7.  Data manipulation: editing classes or frequencies (including adding and removing classes and unequal widths) updates the table, both ogives and the intersection at once. Reset and undo are available.
+8.  Validation: if classes overlap or a cumulative frequency would decrease, show the message and do not draw the graph.
+9.  Register the ogive types in the graph registry with the compatibility rules from the brief, and add a Data table view of the plotted points.
+10.  A Group this data dialog for raw datasets: class width, start value, boundary rule and a suggested number of classes (Sturges’ rule offered as a suggestion only). It creates a grouped dataset and keeps a link to the raw one.
+DO NOT build quartile or median overlays today.
+DONE WHEN
+• G1 plots exactly the points listed for Day 2 and the combined ogives cross at (31.67, 20).
+• G2 starts at x = −0.5. In G3 the horizontal gap between the points at x = 20 and x = 40 is exactly twice the gap between x = 10 and x = 20.
+• Changing one G1 frequency (for example 8 to 10) updates the table, both ogives and the intersection at once, and undo restores them.
+• A discrete dataset shows the step graph, not an ogive, and says why.
+• All four test viewports pass; all Self-Tests pass; no console errors.
+END OF DAY 5 ▲
+Day 6: Median, quartiles, IQR and percentiles on ogives
+PASTE FROM HERE ▼
+DAY 6. Read PROJECT_BRIEF.md and PROGRESS.md first and follow them exactly. Work only on today’s scope, change as few existing files as possible, and never rewrite working files wholesale. If today’s scope conflicts with the brief, stop and tell me instead of choosing silently. Finish with the End-of-Day Report and update PROGRESS.md.
+BUILD
+1.  Reading Ogives page (reading-ogives) using the less-than ogive, with the combined view available for the median.
+2.  Overlay toggles: Q1, median, Q3, IQR shading, selected percentile, show all, hide all. Each overlay draws a horizontal guide from the vertical axis (at P = pN/100) to the curve and a vertical guide down to the horizontal axis, and labels the value. IQR shading marks the interval from Q1 to Q3 on the horizontal axis and shows the numeric result.
+3.  Label placement that never lets labels overlap each other, the curve or the axes: try the preferred side, then offset, then use a leader line. Check it at phone width.
+4.  Median animation in eight StepPlayer steps, all from live data: find N; calculate N/2; mark N/2 on the vertical axis; draw the horizontal guide; highlight the intersection; draw the vertical guide; highlight the median on the horizontal axis; display the answer. The same sequence for Q1 (N/4) and Q3 (3N/4), then IQR = Q3 − Q1 with shading.
+5.  Percentile reader: enter any percentile from 0 to 100 (quick buttons 10, 25, 50, 75, 90). Show P, the class used, the value and the groupedPercentile trace beside it.
+6.  Value reader: choose an x value by typing or dragging along the curve. Show cumulative frequency, percentage below, number below and number above, with guide lines. Label every reading “estimated”.
+7.  Reading questions generated from the active dataset (for example “How many observations are below 60?”, “What percentage is below 25?”, “Between which two values does the middle half lie?”), with answers from the engine and a tolerance of one minor division, shown to the learner.
+8.  Interpretation panel with plain-language statements built from numbers: steepest part of the curve (the class with the highest frequency density), concentration of data, spread (IQR and range), and skewness using Bowley’s coefficient (Q3 + Q1 − 2 × median)/(Q3 − Q1): between −0.1 and 0.1 is roughly symmetrical, above 0.1 is positively skewed (longer tail to the right), below −0.1 is negatively skewed, and when IQR is 0 it is “not defined”. Each statement quotes its numbers and says “estimated from grouped data”.
+9.  Three extra valid grouped datasets (N of at least 40) with roughly symmetrical, positively skewed and negatively skewed shapes, set in different everyday contexts.
+10.  Add Self-Test checks for every value below.
+DONE WHEN
+• G1: Q1 = 20, median = 31.67, Q3 = 40, IQR = 20, and each guide ends exactly on those values; the 10th percentile is 10 and the 90th is 46.
+• G1 value reader at x = 35 gives cumulative frequency 24, 60% below and 16 above.
+• G1 Bowley coefficient is −0.1667 and the statement says negatively skewed.
+• Overlay toggles all work; the animation can be paused, stepped and restarted.
+• Labels do not overlap at 390×844 with all overlays on.
+• All four test viewports pass; all Self-Tests pass; no console errors.
+END OF DAY 6 ▲
+Phase 4: Calculators and comparison
+Day 7: Raw and grouped calculators with the formula engine
+PASTE FROM HERE ▼
+DAY 7. Read PROJECT_BRIEF.md and PROGRESS.md first and follow them exactly. Work only on today’s scope, change as few existing files as possible, and never rewrite working files wholesale. If today’s scope conflicts with the brief, stop and tell me instead of choosing silently. Finish with the End-of-Day Report and update PROGRESS.md.
+BUILD
+1.  FormulaSteps component: renders any Traced result with KaTeX in four blocks (Formula, Meaning of the symbols, Substitution, Working to the answer), revealed through StepPlayer with play, pause, previous, next, restart, speed, show or hide formula, show or hide answer, and an option to turn animation off. It is generated entirely from engine traces; no worked example is typed by hand.
+2.  Raw Data Calculator (raw-calculator). Input by comma, space or new-line separated text, an editable table, a CSV upload or a value–frequency table; values are sorted automatically. Output: count, sum, mean, median, mode, range, minimum, maximum, Q1, Q2, Q3, IQR, five-number summary, variance and standard deviation. Each statistic has an Explain button that opens its trace (mean: addition then division; median: sorting then the middle value or the average of the two middle values; quartiles: how the sorted data is split under the chosen method).
+3.  A method banner that is always visible, for example “Quartile method: median of halves, median excluded”, with a one-paragraph explanation and a selector. When the method changes, show a notice such as “Q1 changed from 18 to 17.25”. Never switch method silently. The same pattern for population or sample standard deviation.
+4.  Grouped Data Calculator (grouped-calculator). Table columns: class interval, lower and upper boundary, f, midpoint, fx, cumulative frequency, frequency density, and the column needed for variance. Results: mean, median, Q1, Q3, IQR, approximate range, modal class, grouped mode, variance and standard deviation, all labelled estimated.
+5.  Highlighting: when a step refers to a table row or cell, highlight it. The G1 median trace must show L = 30, N = 40, CF = 18, f = 12, h = 10 and the substitution 30 + ((40/2 − 18)/12) × 10 = 31.67. For G2 the same screen must show L = 29.5.
+6.  Export the frequency table and the statistical summary as CSV.
+DONE WHEN
+• Every value in fixtures G1, G2, G3, R1 and R2 appears correctly on screen, including all four quartile methods for R1 and R2.
+• Changing the quartile method updates Q1, Q3 and IQR for raw and discrete data and shows the notice. Grouped results do not change, and the screen says that grouped quartiles use interpolation.
+• Every Explain trace matches the displayed answer to the displayed precision.
+• The calculators work with pasted input in each supported format; bad input shows the exact messages from Day 2.
+• All four test viewports pass; all Self-Tests pass; no console errors.
+END OF DAY 7 ▲
+Day 8: Box plots, distribution comparison, automatic interpretation
+PASTE FROM HERE ▼
+DAY 8. Read PROJECT_BRIEF.md and PROGRESS.md first and follow them exactly. Work only on today’s scope, change as few existing files as possible, and never rewrite working files wholesale. If today’s scope conflicts with the brief, stop and tell me instead of choosing silently. Finish with the End-of-Day Report and update PROGRESS.md.
+BUILD
+1.  Box-and-Whisker Explorer (box-plot-explorer): minimum, Q1, median, Q3, maximum, range and IQR. Animate construction from the five numbers with StepPlayer; highlight each quartile on hover; show numeric labels. It follows the quartile method setting and shows a notice when the method changes. Raw and discrete data are exact. Grouped data is estimated, with whisker ends at the lowest lower boundary and highest upper boundary, labelled approximate. An optional “Show outliers (1.5 × IQR rule)” toggle is off by default, applies to raw data only, and carries a note that conventions vary.
+2.  Distribution Comparison Laboratory (distribution-comparison). Choose Dataset A and Dataset B from saved datasets. Allowed pairs: raw with raw, grouped with grouped. A mixed pair is blocked, with a button that groups the raw dataset using the other dataset’s classes. Show: two cumulative curves with a “Cumulative percentage” toggle that is on by default when the totals differ (so unequal totals can be compared fairly), two frequency polygons, side-by-side histograms, comparative box plots, and one summary table (mean, median, Q1, Q3, IQR, range, minimum, maximum, standard deviation), each value labelled exact or estimated and all computed with the same conventions.
+3.  Clicking a comparison topic (central tendency, spread, consistency, shape) highlights the relevant features on both graphs. Choosing an x value compares the cumulative frequency or percentage of A and B at that value.
+4.  Automatic interpretation statements built only from calculated numbers. Medians and means: say which is higher and by how much, or “the same” if equal. Spread: compare IQR, range and standard deviation. Consistency: say “more consistent” only when IQR and standard deviation agree; otherwise state which measure says what. Shape: Bowley’s coefficient for each dataset. Every sentence quotes its numbers and says exact or estimated. Never produce a claim the numbers do not support.
+5.  Editing either dataset updates every view and statement.
+FIXTURES Dataset A = R1 (12, 15, 18, 20, 22, 25, 28, 30, 35, 40). Dataset B = C1: 20, 22, 23, 24, 25, 26, 27, 28, 29, 30. C1 (halves-exclusive): mean 25.4; median 25.5; Q1 23; Q3 28; IQR 5; range 10; population variance 9.24 (SD ≈ 3.0397). Expected statements for A and B: B has the higher median (25.5 against 23.5) and the higher mean (25.4 against 24.5); A has the larger IQR (12 against 5), the larger range (28 against 10) and the larger standard deviation (8.42 against 3.04); B is more consistent because both IQR and standard deviation are smaller. Bowley coefficient: A = 0.0833 (roughly symmetrical); B = 0 (symmetrical).
+DONE WHEN
+• The box plot values for R1 match all four quartile methods and update on a method change.
+• A and B produce exactly the statements above, and swapping A and B reverses them correctly.
+• The cumulative percentage toggle works when N differs (test with G1 against G3).
+• Mixed-pair blocking and the grouping button work.
+• All four test viewports pass; all Self-Tests pass; no console errors.
+END OF DAY 8 ▲
+Phase 5: Classroom tools
+Day 9: Annotation, whiteboard, presentation mode, teacher controls
+PASTE FROM HERE ▼
+DAY 9. Read PROJECT_BRIEF.md and PROGRESS.md first and follow them exactly. Work only on today’s scope, change as few existing files as possible, and never rewrite working files wholesale. If today’s scope conflicts with the brief, stop and tell me instead of choosing silently. Finish with the End-of-Day Report and update PROGRESS.md.
+BUILD
+1.  Annotation engine: an independent SVG overlay that never touches the dataset. Tools: pencil, highlighter, straight line, arrow, rectangle, circle, ellipse, text, eraser (removes the whole object under the pointer), select and move, pointer, laser pointer (a fading trail that is not stored), undo, redo and clear. Options: pen colour, highlight colour, thickness, transparency, text size, arrow style. Use pointer events so mouse, touch and pen all work. If palm rejection is not feasible, say so in the report.
+2.  Coordinates and layers: graph annotations in graph data coordinates (they follow zoom, pan, resize and rotation); whiteboard annotations in normalised coordinates. Each layer has its own undo history, hide and show, and clear. Annotations are saved in IndexedDB per dataset and graph and restored on reload.
+3.  Annotation toolbar: docked, collapsible and draggable on desktop; a compact bottom toolbar on phones. It also works over tables and the calculation and explanation panels.
+4.  Whiteboard mode: a blank canvas with the same tools, multiple pages (add, next, previous), export of the current page as PNG.
+5.  Save annotated graph: export PNG or SVG with the annotations that are currently visible.
+6.  Presentation mode (presentation-mode): hides navigation, top bar and panels; large graph; larger fonts, strokes and points; high contrast; optional annotation toolbar and calculation panel; single-key toggles for Q1, median, Q3 and IQR markers; left and right arrows step the StepPlayer, Space plays or pauses, F toggles full screen, Esc exits. All shortcuts are disabled while typing.
+7.  Teacher’s Workspace (teacher-workspace): load sample or custom datasets; run calculations; reveal formulas step by step; a global Show or Hide Answers switch (stored) that masks answers, solved steps and result panels everywhere they exist so far; a Curtain button that covers the graph until the teacher reveals it, so a graph can be prepared first; save a demonstration (dataset, graph settings, overlays, annotations, step) to IndexedDB with list, load and delete; reset activity. Practice-question generation is added on Day 13: show “Not built yet” for it.
+8.  Clean projection mode: presentation mode plus hiding the cursor after inactivity.
+DONE WHEN
+• Draw on a graph, then zoom, pan, resize and rotate the phone: every annotation stays on the same data point.
+• Whiteboard annotations survive resizing; undo and redo work for at least 30 steps; the laser trail disappears and is not saved.
+• Touch drawing on a phone does not scroll the page.
+• Exported images include the visible annotations.
+• Hiding answers really hides them in the calculators and the reading page; the Curtain hides and reveals the graph.
+• Presentation mode is readable at 3440×1440 and on a 14-inch laptop; Esc always exits.
+• A refresh restores annotations and saved demonstrations.
+• All Self-Tests pass; no console errors.
+END OF DAY 9 ▲
+Day 10: PDF workspace and split-screen
+PASTE FROM HERE ▼
+DAY 10. Read PROJECT_BRIEF.md and PROGRESS.md first and follow them exactly. Work only on today’s scope, change as few existing files as possible, and never rewrite working files wholesale. If today’s scope conflicts with the brief, stop and tell me instead of choosing silently. Finish with the End-of-Day Report and update PROGRESS.md.
+BUILD
+1.  Install pdfjs-dist and pdf-lib. Configure the PDF.js worker so it loads from the app’s own bundle (a Vite worker URL import), and make sure the worker version matches the library version exactly; a mismatch is the most common failure. No CDN.
+2.  PDF reader: file picker and drag-and-drop; rendering to canvas at devicePixelRatio; previous and next page, jump to page, zoom in and out, fit width, fit page, full screen, download the original. Clear messages for: not a PDF, password-protected, corrupted, and very large (warn above about 50 MB).
+3.  Per-page annotation using the Day 9 engine and tools, stored in normalised page coordinates so annotations stay aligned through zoom, fit changes and resizing; undo and redo; per-page persistence.
+4.  Storage: PDF bytes in IndexedDB, with a library list (name, size, date, delete). Everything is processed on the device, and the interface says so.
+5.  Split-screen: the PDF beside the graph workspace with a draggable divider; either side can be collapsed or maximised. On phones the two are stacked with a toggle.
+6.  Export an annotated PDF with pdf-lib, drawing pencil, highlighter, lines, arrows, rectangles, ellipses and text onto the pages. List any annotation type that could not be exported. Fallback: export the annotated pages as PNG images.
+7.  PDF Reference Library page (pdf-library).
+DONE WHEN
+• Upload a multi-page PDF, annotate it, zoom to 200% and rotate the phone: annotations stay aligned.
+• After a refresh, the PDF and its annotations return.
+• The exported annotated PDF opens in another reader with the annotations in the right place.
+• Resizing the split-screen divider never loses the current page or annotations.
+• The Network tab in the browser’s developer tools shows no external requests while using the PDF workspace.
+• All Self-Tests pass; no console errors.
+END OF DAY 10 ▲
+Phase 6: Learning, assessment and finish
+Day 11: Lesson engine, Level 1, sample datasets, random generator
+PASTE FROM HERE ▼
+DAY 11. Read PROJECT_BRIEF.md and PROGRESS.md first and follow them exactly. Work only on today’s scope, change as few existing files as possible, and never rewrite working files wholesale. If today’s scope conflicts with the brief, stop and tell me instead of choosing silently. Finish with the End-of-Day Report and update PROGRESS.md.
+BUILD
+1.  Lesson engine. Lessons are typed data in src/content/lessons (id, level, title, objectives, estimated minutes, steps). Step types: explain (text with an optional figure), interactive (a registered widget id with parameters, including opening a real tool with a dataset) and check (a question). The lesson player has next and previous, a progress bar, bookmark, resume where the learner left off, and a completion tick. Progress is stored in localStorage through progressStore (schema versioned). The Learning Path page lists Levels 1 to 3 with completion, and the Dashboard Continue button becomes live.
+2.  Level 1 lessons (Foundation tier 🟢):
+• Lesson 1, Introduction to Statistics: meaning and importance of statistics; data; qualitative and quantitative; discrete and continuous; primary and secondary; population and sample. Interactive: sort examples into categories with immediate feedback on each item (examination scores, heights, weights, ages, temperatures, number of siblings, household expenditure, rainfall).
+• Lesson 2, Understanding raw data: collection, organising, sorting in ascending and descending order, repeated observations, total number of observations. Interactive: type values and watch them sort, with repeats highlighted and n counted.
+• Lesson 3, Frequency distributions: frequency, tally marks, class intervals, limits, boundaries, width, midpoint, frequency density. Interactive: an animated grouping of raw data into classes with tally marks, using the Group this data helper; the learner can step through each observation being placed.
+• Lesson 4, Understanding statistical graphs: for each of the eight graph types, show the definition, purpose, data required, when to use it, how it is constructed, its components, a real-life use and common mistakes (read these from the graph registry text; do not duplicate them). Interactive: switch between graph types on one dataset; unavailable types explain why.
+• Each lesson ends with three scenario-based check questions that need reasoning, not recall, each in a different context, with feedback in the voice set by the brief.
+3.  Sample dataset library (src/content/datasets), ten datasets: examination scores, students’ heights, students’ weights, ages of individuals, monthly rainfall, daily temperatures, weekly household expenditure (naira), books read by students, time taken to complete a test, monthly shop sales (naira). Each has a name, description, variable, unit, kind, data, suggested graph, suggested activity and three scenario-based interpretation questions, and shows the label “Illustrative sample data, not a real survey”. Values must be realistic (for example students’ heights between 140 and 185 cm), use Nigerian settings, and pass validateDataset. Add a Self-Test that validates all ten.
+4.  Random dataset generator: number of observations, minimum, maximum, number of groups, class width, and distribution (uniform, roughly symmetrical, right-skewed, left-skewed). Use a seeded generator, show the seed, and let the user type a seed to reproduce a dataset. Output as raw or grouped. Label it “Simulated dataset”. Self-Test: values stay within the range, the count is exact, and the same seed gives identical data.
+5.  A basic Datasets page (datasets) that lists the sample library with load buttons. Full management comes on Day 15.
+DONE WHEN
+• All four lessons run start to finish and resume after a refresh; completion shows on the Dashboard and Learning Path.
+• The grouping animation for a 20-value dataset gives the same frequencies as buildFrequencyTable.
+• The graph switcher disables unsuitable graph types and gives the reason.
+• All ten sample datasets pass validation; the generator is reproducible from its seed.
+• Feedback wording follows the learner feedback voice in the brief.
+• All four test viewports pass; all Self-Tests pass; no console errors.
+END OF DAY 11 ▲
+Day 12: Levels 2 and 3, glossary, formula reference
+PASTE FROM HERE ▼
+DAY 12. Read PROJECT_BRIEF.md and PROGRESS.md first and follow them exactly. Work only on today’s scope, change as few existing files as possible, and never rewrite working files wholesale. If today’s scope conflicts with the brief, stop and tell me instead of choosing silently. Finish with the End-of-Day Report and update PROGRESS.md.
+BUILD
+1.  Level 2 lessons (Standard tier 🔵): choosing graph scales; plotting coordinates; creating frequency distributions; cumulative frequencies; less-than ogives; more-than ogives; reading and interpreting graphs; median and quartiles from graphs; IQR; mean, median, mode and range; grouped data calculations. Each lesson opens the matching tool with a prepared dataset and a “Do this now” guided task, then three scenario-based checks.
+2.  Level 3 lessons (WAEC-level 🟡 with Challenge 🟣 checks): comparing distributions; comparing cumulative frequency curves; percentiles; interquartile range; box-and-whisker plots; spread and consistency; symmetry and skewness; variability; frequency density; advanced interpretation. Learners work with two datasets.
+3.  Explanation exercise for comparisons: the learner chooses from sentences built from the real calculated numbers (some supported, some not) and the app explains why each one is or is not supported. No free-text marking by AI.
+4.  Searchable Formula Reference (formula-reference) covering: mean, median, mode, range, quartiles (raw methods and grouped), IQR, grouped mean, grouped median, grouped quartiles, frequency density, percentage frequency, pie sector angle, variance and standard deviation. Each entry has the formula, the meaning of the symbols, an explanation, a worked example whose numbers are computed live by the engine from a sample dataset, and links to the related concept and the matching tool.
+5.  Searchable Glossary (glossary) with at least 60 statistical terms, each with a plain definition suitable for secondary school learners, an example and related terms. Lessons link to glossary terms.
+6.  Learning Path page: three levels with progress, the lesson list, recently opened and bookmarks.
+DONE WHEN
+• Every lesson opens, loads its dataset and its guided task works.
+• A Self-Test compares each formula example shown on screen with the engine’s value.
+• Searching “quartile” finds formulas, glossary entries and lessons.
+• Progress persists across refreshes.
+• All four test viewports pass; all Self-Tests pass; no console errors.
+END OF DAY 12 ▲
+Day 13: Question bank, marking, generator, progress
+PASTE FROM HERE ▼
+DAY 13. Read PROJECT_BRIEF.md and PROGRESS.md first and follow them exactly. Work only on today’s scope, change as few existing files as possible, and never rewrite working files wholesale. If today’s scope conflicts with the brief, stop and tell me instead of choosing silently. Finish with the End-of-Day Report and update PROGRESS.md.
+BUILD
+1.  Question schema (src/content/questions): id, tier, topic tags, scenario text, dataset reference, parts (multiple-choice, numeric, graph-reading, multi-select, choose-the-best-explanation, self-marked written), marks, three levels of hints, feedback for each wrong option that names the misconception, and a solution generated by the engine as a trace. No answer is typed by hand: every answer key and worked solution is computed.
+2.  Ten preset questions, one per topic, each in a different real context and each built as a scenario that needs reasoning (follow the question design rules in the brief):
+• Q1 🟢 raw data to a frequency table (waiting times at a clinic)
+• Q2 🟢 less-than cumulative frequency (students’ mobile data use)
+• Q3 🔵 ogive construction (baskets of tomatoes at a market, kg)
+• Q4 🔵 more-than cumulative table and graph (delivery times of a dispatch rider)
+• Q5 🔵 scale selection with a given paper size, with a justification (distance to school, km)
+• Q6 🔵 median from an ogive (a mock examination)
+• Q7 🟡 quartiles and IQR from an ogive (seedling heights on a farm, cm)
+• Q8 🟡 raw data statistics with the quartile method stated (customers per day at a food stall, n = 12)
+• Q9 🟡 grouped data statistics (daily sales of a provisions shop, naira)
+• Q10 🟣 comparing two distributions with ogives and box plots (journey times on two bus routes) Each has four to six parts that mix multiple-choice and numeric parts, and at least one explain-or-justify part.
+3.  Solved mode: scenario, dataset, required calculations, step-by-step solution from the traces, graph construction (opens the tool pre-filled), interpretation and final answer.
+4.  Unsolved mode: attempt, type answers, build graphs in the tools, request hints one at a time (using a hint is recorded but never criticised), submit, automatic marking, and an explanation for both correct and incorrect responses.
+5.  Marking rules: numeric calculation answers are accepted within 0.5% or 0.01, whichever is larger; graph-reading answers within one minor division of the displayed scale (show that tolerance to the learner); multiple-choice and multi-select must match exactly; written answers are self-marked against a model answer and marking points; calculation parts show method marks (M) and answer marks (A).
+6.  Question generator with a template for each of the ten topics. Keep numbers tidy: class widths 5, 10 or 20; 5 to 8 classes; N a multiple of 4 between 40 and 120; unimodal frequencies; the median class never has zero frequency. Draw the context from a pool of at least 20 different Nigerian-setting scenarios; a generated set never repeats a context; every answer is computed by the engine; the seed is recorded. Self-Test: generate 200 questions per template and check that every answer is finite and inside its expected range.
+7.  Progress tracking in progressStore: attempted, correct, score and completion by tier and by topic. A Revision panel names the three weakest topics, only after at least three attempts in a topic. Teachers can reset progress.
+8.  Teacher integration: Show or Hide Answers is honoured, and Generate practice questions becomes live in the Teacher’s Workspace (remove its “Not built yet” tag).
+DONE WHEN
+• All ten questions work in solved mode and unsolved mode.
+• Marking is tested with a right answer, an answer inside the tolerance, a wrong answer and a blank answer, and each gives appropriate feedback.
+• The generator passes its 200-question Self-Test for every template.
+• No two preset questions share a context; wording avoids plain recall.
+• Progress persists and the Revision panel behaves as described.
+• All four test viewports pass; all Self-Tests pass; no console errors.
+END OF DAY 13 ▲
+Day 14: Graph construction challenge and Find the Mistake laboratory
+PASTE FROM HERE ▼
+DAY 14. Read PROJECT_BRIEF.md and PROGRESS.md first and follow them exactly. Work only on today’s scope, change as few existing files as possible, and never rewrite working files wholesale. If today’s scope conflicts with the brief, stop and tell me instead of choosing silently. Finish with the End-of-Day Report and update PROGRESS.md.
+BUILD
+1.  Graph Construction Challenge (construction-challenge). The app presents a dataset and the learner works through eight stages: choose the appropriate graph; choose the horizontal scale; choose the vertical scale; label both axes; identify the coordinates (type them or choose from options); plot the points (click or tap on graph paper, snapping to the nearest minor division, with each point movable or removable); complete the graph (join the points or draw the bars as appropriate); interpret the result (answer questions). Challenge types: histogram, less-than ogive, more-than ogive, frequency polygon, and box plot from five numbers.
+2.  Marking by a rubric computed from the engine: graph type, scale choice (assessScale), axis labelling, coordinate accuracy (each point within half a minor division), completeness and interpretation. Feedback is specific and names what is right and what to check, for example: “Your horizontal scale fits all the boundaries. The vertical scale stops at 30, but the largest cumulative frequency is 40, so the last point cannot be plotted. Try a scale that reaches at least 40.” Retry is allowed, attempts are stored, and a Show me button hands over to the StepPlayer construction.
+3.  Find the Mistake laboratory (find-the-mistake) with twelve interactive exercises: (1) confusing frequency with cumulative frequency; (2) adding frequencies incorrectly; (3) using class limits instead of boundaries; (4) unsuitable scales; (5) plotting ordinary frequency on an ogive; (6) confusing a histogram with a bar chart; (7) the wrong median class; (8) the wrong preceding cumulative frequency; (9) the wrong frequency in the grouped median formula; (10) IQR worked out as Q1 − Q3; (11) treating grouped estimates as exact; (12) wrong pie sector angles. Each shows a wrong working or wrong graph generated by the engine from a live dataset with the error injected by code, so the numbers always match. The learner taps the faulty line or point, then chooses the correct fix; the explanation uses the feedback voice from the brief.
+4.  Progress for both features is stored and visible in the progress panel.
+DONE WHEN
+• All eight stages can be completed and marked, for at least the histogram and both ogive types.
+• Deliberately wrong inputs (scale too small, a missing axis label, a misplaced point) each produce the specific feedback; retry works.
+• All twelve exercises load; a Self-Test confirms that each injected error produces a value different from the correct value; tapping the right element is accepted and a wrong tap gives a hint.
+• Touch plotting works on a 390 px wide phone with snapping.
+• All four test viewports pass; all Self-Tests pass; no console errors.
+END OF DAY 14 ▲
+Day 15: Dataset management, import and export, reports
+PASTE FROM HERE ▼
+DAY 15. Read PROJECT_BRIEF.md and PROGRESS.md first and follow them exactly. Work only on today’s scope, change as few existing files as possible, and never rewrite working files wholesale. If today’s scope conflicts with the brief, stop and tell me instead of choosing silently. Finish with the End-of-Day Report and update PROGRESS.md.
+BUILD
+1.  Datasets page: searchable list; create, rename, duplicate, delete (with confirmation), load and export; shows description, variable, kind and creation date; sample, generated and user datasets are distinguishable.
+2.  Import: CSV, Excel-compatible CSV, tab-separated text and paste. Detect the delimiter (comma, semicolon or tab), an optional header row, UTF-8 with or without a byte-order mark, and decimal points; maximum file size 5 MB. Clear messages, for example “Row 7, column 2: ‘n/a’ is not a number.” Show a preview before importing, with a column mapping (value, frequency, lower limit, upper limit, category).
+3.  Export: frequency table as CSV; statistical summary as CSV; graph as PNG and SVG (already built: surface them here); a print-friendly graph.
+4.  Teaching report builder: tick the sections to include (dataset, frequency table, calculations with formulas and steps, graphs, interpretation, visible annotations, answers on or off). It produces a print-optimised report page, and Save as PDF uses the browser print dialog (tell the user to choose Save as PDF). If printing is blocked inside the preview frame, say so and suggest opening the app in its own tab.
+5.  Backup and restore: export everything (datasets, settings, progress, annotations, saved demonstrations; PDFs optional because of their size) as one JSON file. Import with validation, a preview of what will be replaced or merged, and a version check.
+6.  Saved Work page (saved-work): demonstrations, annotated graphs, reports and backups.
+DONE WHEN
+• Round trip: export a backup, clear storage, import it, and everything is back.
+• Messy CSV files (semicolons, a byte-order mark, blank lines, text in a number column) give the right messages and never crash.
+• The full workflow works without retyping the original data: enter raw data, group it, build the frequency table, calculate cumulative frequencies, choose scales, construct an ogive, show the median, Q1, Q3 and IQR on it, compare with another dataset, and export a report.
+• All four test viewports pass; all Self-Tests pass; no console errors.
+END OF DAY 15 ▲
+Day 16: Hardening, offline mode and final audit
+PASTE FROM HERE ▼
+DAY 16. Read PROJECT_BRIEF.md and PROGRESS.md first and follow them exactly. Work only on today’s scope, change as few existing files as possible, and never rewrite working files wholesale. If today’s scope conflicts with the brief, stop and tell me instead of choosing silently. Finish with the End-of-Day Report and update PROGRESS.md. Today adds no new features: it audits and fixes.
+DO THE FOLLOWING, AND REPORT EACH ITEM AS PASS, FIXED OR OPEN
+1.  Mathematical audit. Extend the Self-Test with property checks over 500 seeded random grouped datasets and 500 seeded random raw datasets: ogive reading equals the grouped formula; Q1 ≤ median ≤ Q3 under every quartile method; cumulative frequencies never decrease; relative frequencies sum to 1; pie angles sum to 360; the grouped mean lies inside the data range; sample variance is not smaller than population variance for the same data; every sample dataset and every preset question yields finite answers. Fix every failure at its cause.
+2.  Error-handling sweep. Feed every input in the app empty, negative, huge, text, decimal and pasted-junk values. Nothing may crash, show NaN or Infinity, or draw a wrong graph silently.
+3.  Accessibility. Keyboard-only walkthrough of every module; visible focus; accessible names on icon buttons; AA contrast in all five themes (report the contrast ratios for the default Custom theme); a data-table alternative for every graph; reduced motion respected; usable at 200% browser zoom.
+4.  Performance. Test 1,000 and 5,000-value raw datasets and a 40-class grouped table. Interaction must stay smooth. Check for needless re-rendering of the whole tree. Load heavy modules (PDF, KaTeX) only when their route opens.
+5.  Offline. Make the built app work offline after the first load (a service worker that caches the app shell and assets; no runtime CDN). State honestly whether offline mode works inside the Build preview or only in the deployed or downloaded app, and how I can check it (set the browser to offline, then reload).
+6.  Responsive final pass at six sizes: ultrawide, standard monitor, 14-inch laptop, tablet, phone portrait and phone landscape. Fix clipping, overlap, overflow and tiny graphs.
+7.  Persistence final pass: datasets, settings, layout, progress, annotations, PDFs and demonstrations survive a refresh.
+8.  Final acceptance run. Report pass or fail with evidence for each of these ten tests:
+• A. G1 cumulative frequencies are 4, 10, 18, 30, 40 and the total is 40.
+• B. G1 median is 31.67 and G2 median is 31.17.
+• C. G1 Q1 = 20, Q3 = 40, IQR = 20.
+• D. G1 pie angles sum to 360.
+• E. Both graph axes are independently configurable; major and minor divisions are correct; coordinates stay accurate when zoomed.
+• F. Changing one frequency updates every graph and statistic.
+• G. The six viewports pass without overflow, clipping, overlap or tiny graphs.
+• H. Draw, erase, undo and redo annotations; upload a PDF, change page, zoom, collapse and resize panels; annotations stay aligned.
+• I. A refresh keeps saved datasets and settings.
+• J. The full workflow works from raw data to an exported report with no retyping.
+9.  Documentation inside the app: a short teacher User Guide page and an honest Known Limitations list. Update PROGRESS.md to final status, with each module marked Working or Needs fixes.
+END OF DAY 16 ▲
+Appendix A: Errors and gaps found in the original prompt
+#
+Where
+Problem
+Fix in this plan
+1
+Whole prompt
+About 37 parts, 20 modules and hundreds of features in one run: output limits, silent rewrites, nothing verified
+Master Brief plus 16 days, each with Done-when checks and a restore point
+2
+Parts 11 and 34
+The median example used L = 29.5 (answer 31.17) while the test used L = 30 (answer 31.67). Both are right, for different kinds of class, but the app would have been given two answers for one dataset
+Boundary rules (F1); fixtures G1 (31.67) and G2 (31.17)
+3
+Test 3
+No expected values, and no rule for a position that lands exactly on a cumulative total
+Rule F9; expected Q1 = 20, Q3 = 40, IQR = 20
+4
+Parts 10 and 32
+“Other supported classroom conventions” for quartiles was undefined
+Four named methods (F12), a stated default, fixtures R1 and R2 showing how they differ
+5
+Parts 10 and 11
+Variance and standard deviation did not say population or sample
+A setting, default population, both tested (F14)
+6
+Parts 6 and 25
+Scatter graph was listed with frequency-table graphs but needs paired data; line graph needs ordered data
+Dataset kinds and a graph compatibility table
+7
+Part 11G
+“Grouped mode” had no formula
+Formula and a “not defined” case (F11)
+8
+Part 12
+Cumulative curves of datasets with different totals cannot be compared fairly
+Cumulative percentage toggle (Day 8)
+9
+Parts 7 and 32
+The grouped formulas assume straight-line interpolation; a smooth curve can read slightly differently
+Straight segments by default; smooth curve optional, monotone and labelled (F10)
+10
+Part 3
+Navigation listed 20 sections, but later parts describe more modules (formula reference, glossary, challenge mode, Find the Mistake, dataset library, diagnostics)
+Module Register (section I)
+11
+Part 2
+Reference sites may not open for the agent, and interactive Desmos and GeoGebra pages cannot be read as text
+Replaced by explicit behaviours inside each day’s prompt
+12
+Part 31
+“Offline-first” with PDF.js, KaTeX and fonts needs bundled libraries and a service worker; PDF.js fails when the worker and library versions differ
+Bundled dependencies (C), worker rule (Day 10), offline pass (Day 16)
+13
+Part 33
+No way to run tests inside Build mode
+In-app Self-Test page with hand-calculated fixtures (Day 2), extended on Day 16
+14
+Part 17
+Annotation alignment under zoom was required but not specified
+Graph annotations in data coordinates; whiteboard and PDF in normalised page coordinates (D8)
+15
+Part 15
+“Do not distort graph measurements on ultrawide” misdescribes statistical graphs: with independent axes, aspect ratio cannot distort them. The real requirement is accurate data-to-pixel mapping and readable text
+Rewritten as layout rules (G) and viewport tests
+16
+Part 14
+Keyboard shortcuts would fire while typing in input boxes
+Disabled while typing (H)
+17
+Part 35
+“No placeholders” cannot hold during a phased build
+Honest “Not built yet” tags (A and H)
+18
+Part 31
+Build mode can add a Gemini API integration by default; the app needs none
+Explicitly forbidden (Day 0)
+19
+Part 31
+Browser-style routes break on refresh without server rules
+HashRouter (C)
+20
+Throughout
+US and UK spellings mixed
+British English in all user-facing text (G)
+21
+Parts 8 and 24
+Skewness was required but no rule was given
+Bowley’s coefficient with fixed thresholds (Day 6)
+22
+Part 19
+“Automatic marking” and “mathematically validated data” had no tolerances or validation rules
+Marking tolerances and a 200-question generator check (Day 13)
+23
+Parts 1 and 36
+A long persona list and vision text use up the prompt without constraining the build
+Replaced by concrete rules (sections A to H)
+Appendix B: Repair prompts
+Use these instead of asking the agent to rebuild anything. Fill in the square brackets.
+1. Bug fix
+Bug: [what I did]. Expected: [what should happen]. Actual: [what happened]. Screen size: [width × height]. Console error, if any: [text]. Read PROJECT_BRIEF.md. Reproduce this from my description, state the cause in one sentence, make the smallest fix, change no other behaviour, and list the files you touched. Then re-run the Self-Test and tell me the result.
+2. Build error
+Fix any build issues with the current code. Do not add features or refactor. List what was wrong and the files you changed.
+3. Regression check (no code changes)
+Do not change any code. Check every module marked Working in PROGRESS.md and tell me which of them no longer works, how you checked, and what you suspect is the cause.
+4. Maths audit (no code changes)
+Do not change any code. Work out by hand the values for fixture [G1] from section F of PROJECT_BRIEF.md and compare them with the Self-Test and with what each module displays. Report any module whose displayed value differs from the fixture.
+5. Context refresh
+Re-read PROJECT_BRIEF.md and PROGRESS.md. Summarise in ten bullets the rules you must follow and the current status of each module. Do not write code.
+6. Responsive repair
+At [width × height] the [module] has [problem]. Fix it using the breakpoints in section G of PROJECT_BRIEF.md. Do not change the layout at other sizes, and tell me which sizes you re-checked.
+7. Scope creep
+You changed files outside today’s scope. List them, explain why, and restore them to their previous state unless today’s scope really needs them.
+If the agent starts rewriting many files: stop, restore the last good version (GitHub commit or ZIP), and send the day prompt again with one extra line: “Change only these files: [list]. Do not touch any others.”
+If a fix fails twice: restore, then describe the problem in a smaller way (one screen, one control, one expected result) and try again.
+Appendix C: Decisions you may want to change, and what is left out
+Decisions made for you
+1.  Raw-data quartiles default to the median-of-halves method with the median excluded for odd n. Grouped data and ogives use positions N/4, N/2 and 3N/4 with interpolation. Confirm this against the marking schemes you teach, then change the default in one place (Settings).
+2.  Standard deviation defaults to the population version (dividing by N). Switch the default if your syllabus uses the sample version.
+3.  Ogive readings use positions N × p, not (N + 1) × p.
+4.  Graphs are hand-built SVG with d3 helpers instead of Chart.js or Recharts, because ogives, unequal class widths, step animation and annotation alignment need full control. This costs a little more code and gives much more reliable results.
+5.  Question tiers are 🟢 Foundation, 🔵 Standard, 🟡 WAEC level and 🟣 Challenge, mapped across the three learning levels.
+6.  Progress is kept in localStorage; datasets, annotations and PDFs in IndexedDB. Browsers can clear storage, so a JSON backup is built in (Day 15).
+7.  Sample data and questions use Nigerian settings by default, are scenario-based, and differ in context from one another.
+8.  Learner feedback names what was done well and what to check next, and keeps praise for effort and method separate from marks.
+Left out of version 1 on purpose
+Line of best fit and correlation; outliers shown by default; any AI tutor or Gemini feature; accounts, cloud sync and shared classrooms; a native Android or iOS app; handwriting recognition; AI marking of free-text answers.
+Check these yourself
+• The fixture values were worked out by hand. If a fixture and the app ever disagree, work the example through by hand before deciding which one is wrong, then correct the fixture or the engine.
+• The viewport sizes are typical, not guaranteed. Confirm them on your own ultrawide monitor, laptop and phone at the end of each phase.
+• Build mode features (GitHub sync, ZIP download, Cloud Run) are described from Google’s documentation and may change; the prompts do not depend on any one of them except for saving restore points.
